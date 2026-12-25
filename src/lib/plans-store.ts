@@ -58,6 +58,10 @@ export async function getMergedPlans(): Promise<Record<PlanId, PlanConfig>> {
         // DB belum siap / kolom belum di-push → pakai default.
     }
 
+    // Spreadsheet Broadcast is included in the local Free plan and has its
+    // own 50-successful-messages-per-day limit.
+    merged.FREE.capabilities.broadcast = true;
+
     cache = { data: merged, at: Date.now() };
     return merged;
 }

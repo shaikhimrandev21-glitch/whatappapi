@@ -3,6 +3,7 @@ import type { WASocket } from "@whiskeysockets/baileys";
 import { normalizeMessageContent } from "@whiskeysockets/baileys";
 import { logger } from "@/lib/logger";
 import { userPlanAllows } from "@/lib/plans-store";
+import { normalizeBroadcastNumber } from "@/lib/broadcast";
 
 // Helper for permission check (Deduplicate from command-handler if possible, but keep simple here)
 function canAutoReply(config: any, fromMe: boolean, senderJid: string): boolean {
@@ -68,6 +69,38 @@ export async function bindAutoReply(sock: WASocket, sessionId: string) {
 
         if (!session) return;
 
+        // Record STOP replies even when auto-reply is disabled. Also collect
+        // blocked senders before matching rules so no auto-reply goes to them.
+        const blockedSenders = new Set<string>();
+        for (const msg of messages) {
+            if (msg.key.fromMe || !msg.key.remoteJid || msg.key.remoteJid.endsWith("@g.us")) continue;
+            try {
+                const remoteJid = msg.key.remoteJid;
+                const senderJid = msg.key.remoteJidAlt || remoteJid;
+                const content = normalizeMessageContent(msg.message);
+                const incomingText = content?.conversation || content?.extendedTextMessage?.text || "";
+                const phone = normalizeBroadcastNumber(senderJid.split("@")[0]);
+                if (!phone) continue;
+
+                if (incomingText.trim().toUpperCase() === "STOP") {
+                    await prisma.broadcastBlock.upsert({
+                        where: { sessionId_phone: { sessionId: session.id, phone } },
+                        create: { sessionId: session.id, phone },
+                        update: {},
+                    });
+                    blockedSenders.add(senderJid);
+                } else {
+                    const block = await prisma.broadcastBlock.findUnique({
+                        where: { sessionId_phone: { sessionId: session.id, phone } },
+                        select: { id: true },
+                    });
+                    if (block) blockedSenders.add(senderJid);
+                }
+            } catch (error) {
+                logger.error("AutoReply", "Could not process broadcast STOP block", error);
+            }
+        }
+
         // @ts-ignore
         let config = (session as any).botConfig;
 
@@ -104,6 +137,8 @@ export async function bindAutoReply(sock: WASocket, sessionId: string) {
             }
 
             if (!remoteJid || !senderJid) continue;
+
+            if (blockedSenders.has(senderJid)) continue;
 
             // Check Permissions
             if (!canAutoReply(config, fromMe, senderJid)) continue;

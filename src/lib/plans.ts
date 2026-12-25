@@ -65,7 +65,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
         maxSessions: 1,
         capabilities: {
             autoReply: true,
-            broadcast: false,
+            broadcast: true,
             autoBroadcast: false,
             scheduler: false,
             webhook: false,
@@ -77,6 +77,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
             "100 requests / day",
             "1,000 requests / month",
             "Basic auto-reply",
+            "Broadcast (50 successful messages / day)",
             "REST API access",
             "Community support"
         ]
