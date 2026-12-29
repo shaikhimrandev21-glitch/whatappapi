@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8fb" />
+    <title>WhatsApp Notify Hub</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#overview" aria-label="WhatsApp Notify Hub home">
+          <span class="brand-mark" aria-hidden="true">W</span>
+          <span class="brand-copy"><strong>Notify Hub</strong><small>LOCAL WHATSAPP</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-link" data-view="contacts"><span class="nav-icon">♙</span> Registered numbers</button>
+          <button class="nav-link" data-view="send"><span class="nav-icon">↗</span> Send notification</button>
+          <button class="nav-link" data-view="history"><span class="nav-icon">◷</span> Message history</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="local-note"><span class="lock-icon">⌑</span><div><strong>Local by default</strong><small>Your contacts and WhatsApp session stay on this PC.</small></div></div>
+          <div class="sidebar-foot"><span class="dot" id="sideDot"></span><span id="sideState">Checking WhatsApp…</span></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="crumbTitle">Overview</strong></div>
+          <div class="top-actions">
+            <span class="local-pill"><span class="tiny-lock">⌑</span> Local project</span>
+            <button class="profile" title="Local workspace">N</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="view" id="view-overview">
+            <div class="page-heading"><div><div class="eyebrow">YOUR NOTIFICATION WORKSPACE</div><h1>Good to see you.</h1><p>Keep your project updates clear, organised, and easy to send.</p></div><button class="button primary" data-go="send"><span>＋</span> New notification</button></div>
+            <div class="connect-card" id="connectionCard">
+              <div class="connect-info"><div class="connect-symbol">◉</div><div><div class="connect-title-row"><h2 id="connectionTitle">WhatsApp is starting…</h2><span class="status-chip neutral" id="connectionChip">Checking</span></div><p id="connectionText">This screen will show your session status and QR code.</p><div class="connection-actions"><button class="button compact primary" id="connectButton">Show QR code</button><button class="button compact ghost hidden" id="disconnectButton">Disconnect</button></div></div></div>
+              <div class="qr-panel hidden" id="qrPanel"><img id="qrImage" alt="WhatsApp link QR code" /><div><strong>Link this computer</strong><ol><li>Open WhatsApp on your phone</li><li>Go to <b>Linked devices</b></li><li>Tap <b>Link a device</b> and scan</li></ol><small>Keep this app open while notifications are being sent.</small></div></div>
+            </div>
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span>Registered numbers</span><span class="stat-icon blue">♙</span></div><strong id="statContacts">0</strong><small>Saved in this local workspace</small></article>
+              <article class="stat-card"><div class="stat-top"><span>Can receive updates</span><span class="stat-icon green">✓</span></div><strong id="statOpted">0</strong><small>Consent recorded</small></article>
+              <article class="stat-card"><div class="stat-top"><span>Messages sent</span><span class="stat-icon violet">↗</span></div><strong id="statSent">0</strong><small>Accepted by your linked device</small></article>
+              <article class="stat-card"><div class="stat-top"><span>Need attention</span><span class="stat-icon amber">!</span></div><strong id="statFailed">0</strong><small>Failed sends in message history</small></article>
+            </div>
+            <div class="overview-grid">
+              <section class="panel recent-panel"><div class="panel-head"><div><h2>Recent activity</h2><p>Your latest notification attempts</p></div><button class="text-button" data-go="history">All messages <span>→</span></button></div><div id="recentList" class="recent-list"><div class="empty-state small">No messages yet. Your send history will show here.</div></div></section>
+              <section class="panel quick-panel"><div class="panel-head"><div><h2>Quick start</h2><p>Three steps to send your first update</p></div></div><div class="steps"><div class="step"><span>1</span><div><strong>Connect your WhatsApp</strong><small>Scan the QR code above with Linked devices.</small></div></div><div class="step"><span>2</span><div><strong>Add opted-in numbers</strong><small>Save each person with their country code.</small></div></div><div class="step"><span>3</span><div><strong>Write and send</strong><small>Select recipients and review the result.</small></div></div></div></section>
+            </div>
+            <div class="notice"><span>i</span><p>Only message people who agreed to receive updates. This local tool uses an unofficial WhatsApp Web connection; keep sending relevant, expected notifications.</p></div>
+          </section>
+
+          <section class="view hidden" id="view-contacts">
+            <div class="page-heading"><div><div class="eyebrow">AUDIENCE</div><h1>Registered numbers</h1><p>Keep the names and international phone numbers you use for project notifications.</p></div></div>
+            <div class="contacts-layout">
+              <section class="panel add-panel"><div class="panel-head"><div><h2>Add a number</h2><p>Save one contact at a time</p></div><span class="panel-plus">＋</span></div><form id="contactForm" class="form-stack"><label>Full name<input name="name" required maxlength="100" placeholder="e.g. Ayesha Khan" /></label><label>WhatsApp number<input name="phone" required inputmode="tel" placeholder="+91 98765 43210" /><small>Include country code. For India, start with +91.</small></label><label class="consent-check"><input name="optedIn" type="checkbox" required /><span>I have permission to send this person WhatsApp updates.</span></label><button class="button primary full" type="submit">Add contact <span>→</span></button><div id="contactFormMessage" class="form-message" aria-live="polite"></div></form></section>
+              <section class="panel directory-panel"><div class="panel-head directory-head"><div><h2>Your contact list</h2><p><span id="contactCount">0 contacts</span> · managed on this PC</p></div><div class="search-box"><span>⌕</span><input id="contactSearch" type="search" placeholder="Search contacts" aria-label="Search contacts" /></div></div><div class="table-wrap"><table><thead><tr><th>CONTACT</th><th>WHATSAPP NUMBER</th><th>CONSENT</th><th></th></tr></thead><tbody id="contactsBody"></tbody></table><div class="empty-state" id="contactsEmpty">No contacts yet. Add a number to get started.</div></div></section>
+            </div>
+          </section>
+
+          <section class="view hidden" id="view-send">
+            <div class="page-heading"><div><div class="eyebrow">COMPOSE</div><h1>Send a notification</h1><p>Write one update and send it to selected, opted-in contacts.</p></div><div class="send-status"><span class="dot" id="sendDot"></span><span id="sendConnection">Checking WhatsApp…</span></div></div>
+            <div class="send-layout">
+              <section class="panel compose-panel"><div class="panel-head"><div><h2>Message details</h2><p>Use a clear message and include your project or school name.</p></div><span class="compose-icon">✎</span></div><form id="campaignForm" class="form-stack"><label>Notification message<textarea name="message" rows="7" maxlength="4096" required placeholder="Hi {{name}}, your project update is ready…"></textarea><small>Keep messages useful and expected. <span id="charCount">0 / 4096</span></small></label><div class="message-tip"><span>✦</span><span>Tip: use <code>{{name}}</code> to insert each contact's name.</span></div><button class="button primary full send-button" type="submit" id="sendButton">Send to selected contacts <span>→</span></button><div id="campaignMessage" class="form-message" aria-live="polite"></div></form></section>
+              <section class="panel recipients-panel"><div class="panel-head"><div><h2>Recipients</h2><p>Select people who agreed to receive WhatsApp updates.</p></div><button id="selectAll" class="text-button">Select all opted-in</button></div><div class="recipient-count"><span><b id="selectedCount">0</b> selected</span><span id="recipientAvailable">0 opted-in contacts</span></div><div id="recipientList" class="recipient-list"><div class="empty-state">Add opted-in contacts first.</div></div><div class="recipient-foot"><span class="check-round">✓</span><span>Contacts without consent are never included in a send.</span></div></section>
+            </div>
+          </section>
+
+          <section class="view hidden" id="view-history">
+            <div class="page-heading"><div><div class="eyebrow">ACTIVITY</div><h1>Message history</h1><p>See what was sent from this computer and follow up on any failures.</p></div><button class="button secondary" id="refreshHistory">↻ Refresh</button></div>
+            <section class="panel history-panel"><div class="panel-head"><div><h2>All notification attempts</h2><p>Newest messages appear first · stored locally</p></div><span class="history-count" id="historyCount">0 messages</span></div><div class="table-wrap"><table><thead><tr><th>RECIPIENT</th><th>MESSAGE</th><th>TIME</th><th>STATUS</th></tr></thead><tbody id="historyBody"></tbody></table><div class="empty-state" id="historyEmpty">No sends yet. Your notification history will appear here.</div></div></section>
+            <div class="history-note"><span>i</span><p>“Sent” means the linked WhatsApp device accepted the message. Delivery and read states update when WhatsApp reports a receipt.</p></div>
+          </section>
+
+          <section class="api-card"><div class="api-card-icon">⌘</div><div><strong>Connect your school project</strong><p>Use the local API from your backend to trigger an update from your project.</p></div><button class="text-button" data-go="api-info">View integration →</button></section>
+          <section class="api-info hidden" id="apiInfo"><div class="panel api-panel"><div class="panel-head"><div><h2>Backend integration</h2><p>Call this service only from a backend running on the same computer.</p></div><button class="icon-button" id="closeApiInfo" aria-label="Close">×</button></div><div class="api-rule"><strong>Local endpoint</strong><code>POST http://127.0.0.1:3210/api/send</code></div><pre><code>await fetch('http://127.0.0.1:3210/api/send', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${process.env.LOCAL_WHATSAPP_API_KEY}`
+  },
+  body: JSON.stringify({
+    to: '+919876543210',
+    message: 'Your school update is ready.'
+  })
+});</code></pre><p class="api-footnote">The number must already be in this dashboard and marked opted-in. Copy the generated key from this app folder’s .env into your project backend’s environment file. Never expose it in frontend JavaScript.</p></div></section>
+
+          <footer class="footer"><span>WhatsApp Notify Hub</span><span>Runs on your computer · no paid hosting</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
+
